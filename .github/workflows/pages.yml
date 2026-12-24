@@ -1,0 +1,47 @@
+name: Deploy M1 preview to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site-v0.2.3.zip'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Verify and unpack runtime bundle
+        run: |
+          test -f site-v0.2.3.zip
+          mkdir _site
+          unzip -q site-v0.2.3.zip -d _site
+          test -f _site/index.html
+          test -f _site/events.json
+          test -f _site/app-core.js
+          test -f _site/engine-src/index.js
+          sha256sum site-v0.2.3.zip
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
