@@ -1,10 +1,10 @@
-name: Deploy M1 preview to GitHub Pages
+name: Publish playable preview to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - 'site-v0.2.4-runtime.zip'
+      - 'site/index.html'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -30,23 +30,12 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Verify and unpack runtime-only bundle
+      - name: Check v0.3.4 player build
         run: |
           set -euo pipefail
-          test -f site-v0.2.4-runtime.zip
-          echo "Runtime ZIP SHA-256:"
-          sha256sum site-v0.2.4-runtime.zip
-          echo "daf65f0254912ab7a9e67db32cba7ac3aa9d82fd3369f5ad644e91c83891bf08  site-v0.2.4-runtime.zip" | sha256sum -c -
-          mkdir extracted _site
-          unzip -q site-v0.2.4-runtime.zip -d extracted
-          test -f extracted/web-m1/index.html
-          cp -a extracted/web-m1/. _site/
-          test -f _site/index.html
-          test -f _site/events.json
-          test -f _site/app-core.js
-          test -f _site/engine-src/index.js
-          echo "Published runtime files:"
-          find _site -maxdepth 3 -type f | sort
+          echo "15f9b03898ca7f63708dc68ad246441d4bce583c7642787f4910c72514b7edda  site/index.html" | sha256sum -c -
+          mkdir _site
+          cp site/index.html _site/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
