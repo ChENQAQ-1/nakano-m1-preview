@@ -30,10 +30,10 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
-      - name: Check v0.6.13 player build
+      - name: Check v0.6.20 player build
         run: |
           set -euo pipefail
-          echo "e07fc21c52925688a7565c8c8f308710e46a9dcff6250d760155c297bd238067  site/index.html" | sha256sum -c -
+          echo "29a1530a48b0455834eb19655d163655b67a6b5d07d0aff39d5cb9bc199bb7fb  site/index.html" | sha256sum -c -
           mkdir _site
           cp site/index.html _site/index.html
       - name: Upload Pages artifact
